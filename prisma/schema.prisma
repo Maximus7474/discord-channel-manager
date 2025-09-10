@@ -13,8 +13,40 @@ datasource db {
   url      = env("DATABASE_URL")
 }
 
-model fav_food {
-  discord_id     String  @id @unique
-  favourite_food String
-  custom_choice  Boolean @default(false)
+model Servers {
+  id                       String               @id @unique
+  command_channel_creation Boolean              @default(true)
+  rename_command           Boolean              @default(true)
+  added_at                 DateTime             @default(now())
+  CommandPermissions       CommandPermissions[]
+}
+
+model ChannelCreators {
+  id         String   @id @unique
+  channel_id String   @unique
+  base_name  String?
+  added_at   DateTime @default(now())
+}
+
+model TemporaryChannels {
+  id         String   @id @unique
+  name       String
+  created_at DateTime @default(now())
+}
+
+model CommandPermissions {
+  id                   String               @id @unique @default(cuid())
+  server               Servers              @relation(fields: [serversId], references: [id])
+  permission           CommandPermissions?  @relation("PermissionRelation", fields: [commandPermissionsId], references: [id])
+  role_id              String
+  added_by             String
+  added_at             DateTime             @default(now())
+  serversId            String
+  CommandPermissions   CommandPermissions[] @relation("PermissionRelation")
+  commandPermissionsId String?
+}
+
+enum ActionType {
+  ALLOW
+  DENY
 }
