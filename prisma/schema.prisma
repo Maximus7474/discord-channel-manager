@@ -15,23 +15,30 @@ datasource db {
 
 model Servers {
   id                       String               @id @unique
+  active                   Boolean              @default(false)
   command_channel_creation Boolean              @default(true)
   rename_command           Boolean              @default(true)
   added_at                 DateTime             @default(now())
+  ChannelCreators          ChannelCreators[]
+  TemporaryChannels        TemporaryChannels[]
   CommandPermissions       CommandPermissions[]
 }
 
 model ChannelCreators {
   id         String   @id @unique
+  server     Servers  @relation(fields: [serversId], references: [id])
   channel_id String   @unique
   base_name  String?
   added_at   DateTime @default(now())
+  serversId  String
 }
 
 model TemporaryChannels {
   id         String   @id @unique
+  server     Servers  @relation(fields: [serversId], references: [id])
   name       String
   created_at DateTime @default(now())
+  serversId  String
 }
 
 model CommandPermissions {
